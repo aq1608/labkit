@@ -23,6 +23,19 @@ class EnumStep:
     name: str
     argv: list[str]
     subdir: str  # evidence subdir under the target folder
+    cwd: bool = False  # run from the evidence subdir (tools that dump files there)
+
+
+# When one of these enum steps completes successfully, tick the matching
+# methodology checklist item automatically. (step name -> (checklist, item))
+AUTOTICK: dict[str, tuple[str, str]] = {
+    "whatweb": ("web", "fingerprint"),
+    "gobuster": ("web", "dirbust"),
+    "nxc-users": ("ad", "enum-users"),
+    "bloodhound": ("ad", "bloodhound"),
+    "getnpusers": ("ad", "asprep"),
+    "getuserspns": ("ad", "kerberoast"),
+}
 
 
 # Matchers key off the nmap service name; ports list is a fallback.
@@ -80,13 +93,16 @@ def steps_for(port: Port) -> list[EnumStep]:
     return []
 
 
-def run_step(step: EnumStep, ip: str, port: Port, target_root: Path) -> CmdResult:
+def run_step(step: EnumStep, ip: str, target_root: Path, port: Port | None = None) -> CmdResult:
     out = target_root / step.subdir
     out.mkdir(parents=True, exist_ok=True)
-    subs = {"{ip}": ip, "{port}": str(port.port), "{out}": str(out)}
+    subs = {"{ip}": ip, "{out}": str(out)}
+    if port is not None:
+        subs["{port}"] = str(port.port)
     argv = [_sub(tok, subs) for tok in step.argv]
-    log = out / f"{step.name}_{port.port}.log"
-    return run(argv, timeout=1200, log_path=log)
+    suffix = f"_{port.port}" if port is not None else ""
+    log = out / f"{step.name}{suffix}.log"
+    return run(argv, timeout=1800, log_path=log, cwd=out if step.cwd else None)
 
 
 def _sub(token: str, subs: dict[str, str]) -> str:

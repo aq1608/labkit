@@ -26,7 +26,18 @@ labkit note 10.10.10.5 "found creds in /backup" --cmd "curl http://.../backup.zi
 labkit creds add --username bob --secret P@ss --source 10.10.10.5
 labkit set 10.10.10.5 --local                  # mark progress
 labkit board                                   # whole-network status
+
+# Active Directory (null-session, or authenticated with creds)
+labkit ad 10.10.10.10 --domain corp.local --user bob --password P@ss --dc-ip 10.10.10.10
+#   -> nxc/ldap enum, AS-REP + Kerberoast hashes, BloodHound zip under <ip>/ad/
+
+labkit spray                                   # DRY RUN: print the nxc cmds, send nothing
+labkit spray --run                             # actually check cred reuse across all hosts
+labkit report                                  # stitch notes + evidence into report.md
 ```
+
+`enum` and `ad` auto-tick the matching checklist items when a step succeeds
+(e.g. a successful `gobuster` ticks `web/dirbust`, BloodHound ticks `ad/bloodhound`).
 
 ## What lands where
 

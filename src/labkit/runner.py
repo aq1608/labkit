@@ -39,11 +39,14 @@ def run(
     timeout: int | None = 600,
     log_path: Path | None = None,
     input_text: str | None = None,
+    cwd: Path | None = None,
 ) -> CmdResult:
     """Run ``argv``. Returns a :class:`CmdResult`; never raises on tool failure.
 
     If the executable is not on PATH, the command is *skipped* (ok=False,
     skipped_reason set) rather than raising — this is the Windows-dev path.
+    ``cwd`` runs the command from that directory (e.g. BloodHound dumps JSON
+    into the working dir).
     """
     tool = argv[0]
     if not tool_available(tool):
@@ -67,6 +70,7 @@ def run(
             text=True,
             timeout=timeout,
             input=input_text,
+            cwd=str(cwd) if cwd else None,
         )
         result = CmdResult(
             argv=argv,

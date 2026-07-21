@@ -6,9 +6,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __version__, board, checklist, config, notes
+from . import __version__, board, checklist, config, notes, report, spray
 from .creds import CredStore, Credential
-from .enum import dispatch, nmap
+from .enum import ad, dispatch, nmap
 from .workspace import Engagement, Target
 
 
@@ -92,6 +92,19 @@ def cmd_scan(args) -> int:
     return 0
 
 
+def _autotick(step_name: str, target: Target) -> str | None:
+    """Tick the checklist item mapped to a completed enum step. Returns a label."""
+    mapping = dispatch.AUTOTICK.get(step_name)
+    if not mapping:
+        return None
+    clist, item = mapping
+    try:
+        checklist.toggle(clist, item, target, True)
+        return f"{clist}/{item}"
+    except KeyError:
+        return None
+
+
 def cmd_enum(args) -> int:
     root = _root(args)
     tdir = config.target_dir(root, args.ip)
@@ -101,17 +114,70 @@ def cmd_enum(args) -> int:
         return 1
     print(f"Service enumeration for {args.ip} ({len(t.ports)} ports) ...")
     ran = 0
+    ticked: set[str] = set()
     for port in t.ports:
-        steps = dispatch.steps_for(port)
-        for step in steps:
-            res = dispatch.run_step(step, args.ip, port, tdir)
+        for step in dispatch.steps_for(port):
+            res = dispatch.run_step(step, args.ip, tdir, port=port)
             _print_result(res, f"{step.name} :{port.port}")
             notes.append_command(tdir, res.command)
+            if res.ok:
+                label = _autotick(step.name, t)
+                if label:
+                    ticked.add(label)
             ran += 1
+    t.save(root)
     if ran == 0:
         print("No enumeration steps matched the open services.")
     else:
         print(f"Ran {ran} step(s). Evidence under {tdir}")
+        if ticked:
+            print("Auto-ticked: " + ", ".join(sorted(ticked)))
+    return 0
+
+
+def cmd_ad(args) -> int:
+    root = _root(args)
+    tdir = config.target_dir(root, args.ip)
+    t = _load_target(root, args.ip)
+    if args.ip not in Engagement.load(root).targets:
+        cmd_add(argparse.Namespace(ip=args.ip, hostname=None, engagement=args.engagement))
+        t = _load_target(root, args.ip)
+    steps = ad.steps_for_ad(
+        args.ip, domain=args.domain, user=args.user, password=args.password,
+        nthash=args.hash, dc_ip=args.dc_ip, userlist=args.userlist,
+    )
+    print(f"AD enumeration for {args.ip} "
+          f"({'authenticated' if args.user else 'null-session'}) — {len(steps)} step(s) ...")
+    ticked: set[str] = set()
+    for step in steps:
+        res = dispatch.run_step(step, args.ip, tdir)
+        _print_result(res, step.name)
+        notes.append_command(tdir, res.command)
+        if res.ok:
+            label = _autotick(step.name, t)
+            if label:
+                ticked.add(label)
+    t.save(root)
+    print(f"Evidence under {tdir / 'ad'}")
+    if ticked:
+        print("Auto-ticked: " + ", ".join(sorted(ticked)))
+    print("Next:  crack ad/*.hash offline, import ad/*.zip into BloodHound, then 'labkit spray'")
+    return 0
+
+
+def cmd_spray(args) -> int:
+    root = _root(args)
+    mode = "LIVE" if args.run else "dry-run"
+    print(f"Credential reuse check ({args.protocol}, {mode}) across the engagement ...")
+    for line in spray.spray(root, protocol=args.protocol, dry_run=not args.run):
+        print(line)
+    return 0
+
+
+def cmd_report(args) -> int:
+    root = _root(args)
+    dest = report.write(root, Path(args.output) if args.output else None)
+    print(f"Report written -> {dest}")
     return 0
 
 
@@ -210,6 +276,26 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("enum", help="service-specific enumeration from known ports")
     e.add_argument("ip")
     e.set_defaults(func=cmd_enum)
+
+    ad_p = sub.add_parser("ad", help="Active Directory enumeration (LDAP/SMB/BloodHound/roasting)")
+    ad_p.add_argument("ip")
+    ad_p.add_argument("--domain")
+    ad_p.add_argument("--user")
+    ad_p.add_argument("--password")
+    ad_p.add_argument("--hash", help="NTLM hash (use instead of --password)")
+    ad_p.add_argument("--dc-ip", help="domain controller IP (defaults to ip)")
+    ad_p.add_argument("--userlist", help="userlist for unauthenticated AS-REP roasting")
+    ad_p.set_defaults(func=cmd_ad)
+
+    sp = sub.add_parser("spray", help="validate stored creds across all targets (nxc); dry-run by default")
+    sp.add_argument("--protocol", default="smb", choices=["smb", "winrm", "ldap", "ssh", "mssql", "ftp"])
+    sp.add_argument("--run", action="store_true",
+                    help="actually authenticate (default is dry-run — prints commands, sends nothing)")
+    sp.set_defaults(func=cmd_spray)
+
+    rp = sub.add_parser("report", help="export a single report-ready markdown")
+    rp.add_argument("-o", "--output", help="output path (default <engagement>/report.md)")
+    rp.set_defaults(func=cmd_report)
 
     b = sub.add_parser("board", help="network progress board")
     b.set_defaults(func=cmd_board)
