@@ -1,20 +1,6 @@
 # labkit
 
 Enumeration orchestrator, methodology tracker, and report-ready note collector
-for **PEN-200 / OSCP** labs.
-
-> **Exam-legal by design.** labkit automates *enumeration*, *note-taking*, and
-> *progress tracking* only. It never auto-exploits, never mass-scans for you
-> beyond nmap, and leaves every exploitation decision to you — so it's useful
-> in the exam and it doesn't rob you of the learning.
-
-## Why
-
-The OSCP exam bans automated exploitation and mass vulnerability scanners and
-limits Metasploit to one host. The tedious-but-allowed parts — port scanning,
-service enumeration, organizing evidence, tracking creds across a network, and
-not forgetting a methodology step — are exactly what a tool *should* do. That's
-labkit.
 
 ## Install
 
