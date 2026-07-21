@@ -1,0 +1,5 @@
+# Keep LF endings so files stay clean when pulled onto Kali/Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -1,0 +1,23 @@
+id: privesc-linux
+title: Linux Privilege Escalation (PEN-200 Mod 18)
+items:
+  - id: enum-auto
+    text: Run linpeas/lse for situational awareness (then verify by hand)
+  - id: sudo
+    text: sudo -l — misconfigs, NOPASSWD, GTFOBins escapes
+  - id: suid
+    text: SUID/SGID binaries — find / -perm -4000; check GTFOBins
+  - id: caps
+    text: File capabilities — getcap -r /
+  - id: cron
+    text: Cron jobs & writable scripts running as root
+  - id: services
+    text: Internal/loopback services (ss -tlnp); writable service files
+  - id: creds
+    text: Hunt creds — history, config files, .ssh keys, db creds, /var/backups
+  - id: writable
+    text: Writable /etc/passwd, PATH abuse, writable library paths
+  - id: kernel
+    text: Kernel/OS version vs known exploits (last resort — verify carefully)
+  - id: verify
+    text: Confirm root, grab proof, screenshot id/hostname (Mod 5)

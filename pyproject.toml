@@ -1,0 +1,21 @@
+[project]
+name = "labkit"
+version = "0.1.0"
+description = "Enumeration orchestrator, methodology tracker, and report-ready note collector for PEN-200 / OSCP labs"
+requires-python = ">=3.9"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+labkit = "labkit.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+labkit = ["checklists/*.yaml"]

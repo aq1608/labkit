@@ -1,0 +1,19 @@
+# Runtime lab data — never commit target/loot/credentials
+engagements/
+*.engagement/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+id: privesc-windows
+title: Windows Privilege Escalation (PEN-200 Mod 16-17)
+items:
+  - id: enum-auto
+    text: Run winPEAS/PowerUp/Seatbelt for situational awareness
+  - id: whoami
+    text: whoami /all — privileges & group memberships
+  - id: privileges
+    text: Token privileges — SeImpersonate (Potato), SeBackup, SeDebug, etc.
+  - id: services
+    text: Unquoted service paths, weak service perms, writable service binaries
+  - id: autoruns
+    text: AutoRuns / scheduled tasks / startup with weak perms
+  - id: alwaysinstall
+    text: AlwaysInstallElevated MSI check
+  - id: creds
+    text: Hunt creds — registry, Unattend.xml, SAM/SYSTEM, cmdkey, DPAPI, config files
+  - id: hashes
+    text: Dump/relay hashes — NTLM crack/pass, Net-NTLMv2 relay (Mod 16)
+  - id: patches
+    text: Missing patches vs kernel exploits (verify before running)
+  - id: verify
+    text: Confirm SYSTEM/admin, grab proof, screenshot whoami/hostname (Mod 5)

@@ -1,0 +1,29 @@
+id: web
+title: Web Application Attacks (PEN-200 Mod 8-10)
+items:
+  - id: fingerprint
+    text: Fingerprint stack (whatweb, headers, wappalyzer); note CMS/framework/versions
+  - id: dirbust
+    text: Directory & file brute-force (gobuster/feroxbuster); check /robots.txt, backups, .git
+  - id: vhosts
+    text: Enumerate vhosts/subdomains if hostname-based routing is in play
+  - id: params
+    text: Map every input — GET/POST params, headers, cookies, JSON bodies
+  - id: auth
+    text: Test auth — default creds, weak reset, IDOR, session handling
+  - id: sqli
+    text: SQL injection — error-based, UNION, blind; manual first (Mod 10)
+  - id: xss
+    text: XSS (reflected/stored) — mainly for creds/session in labs
+  - id: lfi
+    text: LFI — traversal, PHP wrappers (php://filter, data://), /proc/self/environ
+  - id: rfi
+    text: RFI — remote include when allow_url_include is on
+  - id: logpoison
+    text: LFI->RCE via log poisoning (access log, mail, session files)
+  - id: upload
+    text: File upload — bypass extension/content-type filters; webshell placement
+  - id: cmdi
+    text: Command injection — OS command chaining, blind/time-based, filter bypass
+  - id: shell
+    text: Land a shell — webshell -> reverse shell; stabilize (Mod 8/17/18)

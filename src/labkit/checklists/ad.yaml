@@ -1,0 +1,27 @@
+id: ad
+title: Active Directory (PEN-200 Mod 22-24)
+items:
+  - id: enum-users
+    text: Enumerate users/groups/computers (nxc, ldapsearch, BloodHound-python)
+  - id: enum-spns
+    text: Find SPNs and delegation settings
+  - id: asprep
+    text: AS-REP roasting (users with DONT_REQ_PREAUTH) -> crack offline
+  - id: kerberoast
+    text: Kerberoasting (request SPN tickets) -> crack offline
+  - id: password-spray
+    text: Careful password spray (watch lockout policy first!)
+  - id: bloodhound
+    text: Ingest into BloodHound; map shortest paths to Domain Admin
+  - id: acl-abuse
+    text: Review ACL abuse paths (GenericAll, WriteDACL, AddMember)
+  - id: cred-reuse
+    text: Reuse found creds/hashes across hosts (labkit creds)
+  - id: pth
+    text: Pass-the-Hash / Overpass-the-Hash / Pass-the-Ticket lateral movement
+  - id: silver-golden
+    text: Silver/Golden tickets once you have the right key material
+  - id: dcsync
+    text: DCSync to pull krbtgt/admin hashes (with Replication rights)
+  - id: persistence
+    text: Note domain compromise evidence for the report
